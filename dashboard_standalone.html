@@ -1647,22 +1647,22 @@ function buildMultiSelect(containerId, options, filterObj, filterKey) {
     });
   };
 
-  if (search) search.addEventListener('input', e => renderOptions(e.target.value));
-  if (selAll) selAll.addEventListener('click', () => {
+  if (search) search.oninput = e => renderOptions(e.target.value);
+  if (selAll) selAll.onclick = () => {
     const all = list.querySelectorAll('input');
     const anyUnchecked = [...all].some(c => !c.checked);
     all.forEach(c => { c.checked = anyUnchecked; });
     filterObj[filterKey] = anyUnchecked ? options.slice() : [];
     updateMsToggle(wrap);
     applyFilters(); renderAll();
-  });
+  };
 
-  toggle.addEventListener('click', e => {
+  toggle.onclick = e => {
     e.stopPropagation();
     const isOpen = dropdown.classList.contains('open');
     document.querySelectorAll('.ms-dropdown.open').forEach(d => { d.classList.remove('open'); d.parentElement.querySelector('.ms-toggle').classList.remove('open'); });
     if (!isOpen) { dropdown.classList.add('open'); toggle.classList.add('open'); renderOptions(); if(search) search.focus(); }
-  });
+  };
 
   renderOptions();
   updateMsToggle(wrap);
