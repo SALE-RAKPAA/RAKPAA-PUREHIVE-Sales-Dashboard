@@ -1296,7 +1296,8 @@ function renderChannelPerformance(rows) {
     .map(([k,v]) => ({ name:k, net:v.net, tx:v.tx.size }))
     .sort((a,b) => b.net - a.net);
 
-  if (!channels.length) { $('channel-chart-wrap').innerHTML = '<div class="state-box"><div class="state-icon">📡</div><div>ไม่มีข้อมูล Channel</div></div>'; return; }
+  if (!$('channel-chart')) $('channel-chart-wrap').innerHTML = '<div class="chart-container" style="height:240px"><canvas id="channel-chart"></canvas></div><div id="channel-legend" style="margin-top:12px"></div>';
+  if (!channels.length) { if (STATE.charts.channel) { STATE.charts.channel.destroy(); STATE.charts.channel=null; } $('channel-chart-wrap').innerHTML = '<div class="state-box"><div class="state-icon">📡</div><div>ไม่มีข้อมูล Channel</div></div>'; return; }
 
   const COLORS = ['#1B6B45','#2D9469','#52B788','#74C69D','#95D5B2','#F4A261','#E76F51','#2563EB','#7C3AED','#EC4899'];
   const labels = channels.map(c => c.name);
@@ -1368,7 +1369,9 @@ const CMP = { aFrom:'', aTo:'', bFrom:'', bTo:'', gran:'auto' };
 
 function renderSalesComparison() {
   const allActive = STATE.allRows.filter(r => !r.is_cancelled);
+  if (!$('comparison-chart')) $('comparison-container').innerHTML = '<div class="chart-container" style="height:280px"><canvas id="comparison-chart"></canvas></div>';
   if (!allActive.length) {
+    if (STATE.charts.comparison) { STATE.charts.comparison.destroy(); STATE.charts.comparison=null; }
     $('comparison-container').innerHTML = '<div class="state-box"><div class="state-icon">📅</div><div>ไม่มีข้อมูล</div></div>';
     return;
   }
@@ -1531,8 +1534,11 @@ function renderMonthlyComparison(rows) {
     monthMap[mo] += r.net_amount;
   });
   const months = Object.keys(monthMap).sort();
-  if (months.length < 2) {
-    $('monthly-chart-container').innerHTML = '<div class="state-box"><div class="state-icon">📅</div><div>ต้องการข้อมูลอย่างน้อย 2 เดือน</div></div>';
+  if (!$('monthly-chart')) $('monthly-chart-container').innerHTML = '<div class="chart-container" style="height:280px"><canvas id="monthly-chart"></canvas></div>';
+  if (!months.length) {
+    if (STATE.charts.monthly) { STATE.charts.monthly.destroy(); STATE.charts.monthly=null; }
+    $('monthly-tbody').innerHTML = '';
+    $('monthly-chart-container').innerHTML = '<div class="state-box"><div class="state-icon">📅</div><div>ไม่มีข้อมูล</div></div>';
     return;
   }
 
